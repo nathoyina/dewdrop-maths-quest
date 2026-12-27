@@ -11,8 +11,6 @@ Open `public/index.html` in a browser. The game has no build step, runtime servi
 3. Select **Battle** and type your answers. **Hint** gives a clue without reducing the score.
 4. Collect all six pets to unlock the next island. The pet shop accepts coins earned in maths battles.
 
-For a class match, share the seven-digit code to generate the same five questions on each device. Start together and compare scores at the end. The scoreboard is local to each browser.
-
 ## Deploy
 
 Import the repository root in Vercel. The static files are in `public/` and the output directory is specified in `vercel.json`. There is no install or build step.

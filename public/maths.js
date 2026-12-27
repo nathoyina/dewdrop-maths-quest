@@ -1,5 +1,5 @@
 "use strict";
-// Question factories use only the round's random stream. A class code is reproducible offline.
+// Question factories use only the round's random stream.
 const Maths=(()=>{
 let random;
 const int=(a,b)=>a+Math.floor(random()*(b-a+1)), pick=a=>a[int(0,a.length-1)];
@@ -11,7 +11,7 @@ const decimal=n=>String(Number(n.toFixed(4)));
 const money=n=>'$'+(n/100).toFixed(2);
 function num(prompt,a,hint,work,opts={}){
  const {fmt=String,step=1,cap=Infinity,art='',wrong=[]}=opts;
- // Keep the seeded question stream in sync with class codes from the first edition.
+ // Keep the order of random draws stable for a given seed.
  const legacyCount=new Set([...wrong,...[1,-1,2,-2,3,-3,4,-4,5,-5,10,-10].map(n=>a+step*n)].filter(x=>x>=0&&x<=cap&&x!==a)).size;
  for(let i=0;i<legacyCount+2;i++)random();
  return {prompt,answer:fmt(a),hint,work,art}

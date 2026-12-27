@@ -4,7 +4,7 @@ M.medals??={};
 M.crowns??=Array(6).fill(false);
 const grade=n=>n===7?'5F':n===8?'6F':String(n);
 const aims=[3,3,4,4,4,5];
-let directBattle=false,hosting=false,activePet=0,chooseFor=0,draft=1,match=null,leaving=false,classTicket='';
+let directBattle=false,activePet=0,chooseFor=0,draft=1,match=null,leaving=false;
 const nameOf=id=>islands[isle].names[id],topicName=(l=M.level,i=M.topic)=>i===null?'Choose maths':i===-1?'Mixed practice':levels[l-1][i].label;
 const badge=(txt,kind='')=>`<span class="badge ${kind}">${txt}</span>`;
 const control=(text,action,style='soft')=>`<button class="${style}" data-a="${action}">${text}</button>`;
@@ -28,20 +28,20 @@ function updateHUD(){
 $('#goal').onclick=()=>chooseLevel(-1);
 $('#score').onclick=journal;
 
-function chooseLevel(id,host=false,launch=false){
+function chooseLevel(id,launch=false){
  directBattle=launch;
- hosting=host;chooseFor=id;
+ chooseFor=id;
  const descriptions=['Sums to 20 and 100','Sums to 1,000 and fractions','Times tables and area','Decimals and factors','Percentages and rate','Ratio and algebra','Number skills and rate','Fractions and decimals'];
  const last=M.solo;
- page(host?'Class match':'Choose your level',`<p class="center">${host?'Choose a level for the class.':id<0?'Choose a level and topic, then pick any pet.':'Choose your maths battle with '+nameOf(id)+'.'}</p>
- ${!host&&last?control('<span>Continue solo<small>P'+grade(last.level)+' · '+topicName(last.level,last.topic)+'</small></span>','continueSolo','secondary wide'):''}
+ page('Choose your level',`<p class="center">${id<0?'Choose a level and topic, then pick any pet.':'Choose your maths battle with '+nameOf(id)+'.'}</p>
+ ${last?control('<span>Continue solo<small>P'+grade(last.level)+' · '+topicName(last.level,last.topic)+'</small></span>','continueSolo','secondary wide'):''}
  <div class="levels">${descriptions.map((d,i)=>control(`<b>P${grade(i+1)}</b><span>${i<6?'Primary '+(i+1):'Foundation'}<small>${d}</small></span>`,'level'+(i+1),'level l'+i)).join('')}</div>
  <p class="note">Singapore Primary Mathematics 2021 · Selected topics</p>`)
 }
 function chooseTopic(level){
  draft=level;
  let list=[-1,...levels[level-1].map((_,i)=>i)];
- page((hosting?'Class':'Solo')+' · P'+grade(level),`<div class="subhead"><span>Pick your topic</span>${control('Change level','relevel')}</div>
+ page('Solo · P'+grade(level),`<div class="subhead"><span>Pick your topic</span>${control('Change level','relevel')}</div>
  <div class="topics">${list.map(i=>{
   let stat=M.stats[level+'-'+i],line=stat?(stat.top===5?'★ Perfect':'Best '+stat.top+'/5'):(i<0?'5 topics':'');
   return control(`<span>${topicName(level,i)}</span><small>${line}</small>`,'topic'+i,'topic '+(i<0?'mix ':'')+(level===M.level&&M.topic===i?'current':''))
@@ -54,7 +54,7 @@ function journal(){
  <div class="pets">${pals.map(m=>petTile(m.id)).join('')}</div>
  ${allCount()===30?medalSummary():''}
  ${control((allCount()<30&&count()===6&&isle<4?'Next island · '+islands[isle+1].title:'Island map · '+allCount()+' / 30 pets'),'map','secondary wide')}
- <div class="split">${control('My scores','stats')+control('Class match','join')}</div>
+ ${control('My scores','stats','soft wide')}
  ${control('Pet shop · '+balance()+' coins','shop','secondary wide')}
  ${control('Switch player · '+profiles[slot],'profiles','link wide')}`)
 }
@@ -69,7 +69,7 @@ function palDialog(id){
  </div>
  ${studyButton()}
  ${btn('Battle','challenge'+id)}
- <div class="battleLinks">${control('Choose another pet','journal','link')+control('Class match','join','link')}</div>`)
+ ${control('Choose another pet','journal','link wide')}`)
 }
 function profilePage(){
  page('Choose a player',`<p>Each player has a separate set of islands and pet collection in this browser. Choose the same symbol next time.</p><div class="topics">${profiles.map((s,i)=>{
@@ -84,46 +84,15 @@ function scores(){
  ${records.length?records.map(([key,r])=>`<div class="scoreline"><span>P${grade(r.level)} · ${topicName(r.level,r.topic)}<small>${r.hits} correct in ${r.tries} questions${r.soloRounds?' · Solo best '+r.soloBest+' pts':''}</small></span><b>${r.top===5?'★ ':''}${r.top}/5</b></div>`).join(''):'<p>Win your first stars in a maths battle.</p>'}
  ${btn('Pet journal','journal')}`)
 }
-const codeFor=()=>String(M.level)+String(M.topic+1).padStart(2,'0')+String(activePet+1)+String(100+floor(Math.random()*900));
-function classPage(code=''){
- if(!pals[activePet])activePet=residents()[0]?.id??0;
- chooseFor=activePet;
- const has=M.topic!==null;
- page('Class match',`<p>Use one code on every device for the same five questions. Start together and compare points when you finish.</p>
- ${has?`<div class="mission"><p>P${grade(M.level)} · ${topicName()} · ${nameOf(activePet)}</p>${control('Create a code','create','cta')+control('Change topic','host','link wide')}</div>`:control('Pick a topic to host','host','secondary wide')}
- ${control('Change pet · '+nameOf(activePet),'chooseHost','link wide')}
- <label for="code">Enter a 7-digit code</label>
- <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" value="${code}" placeholder="1234567">
- <p id="warn" role="alert"></p>${btn('Join match','enter')}
- <p class="note">No sign-in or live connection needed. The scoreboard only shows players on this device.</p>`)
-}
-function parseCode(code){
- if(!/^[1-8][0-9]{2}[1-6][0-9]{3}$/.test(code))return null;
- const l=+code[0],i=+code.slice(1,3)-1;
- return i<levels[l-1].length?{level:l,topic:i,id:+code[3]-1}:null
-}
-function lobby(code,id){
- const meta=parseCode(code);
- if(!meta){$('#warn').textContent='Check the 7 digits and try again.';return}
- classTicket=code;activePet=chooseFor=id??meta.id;
- const local=near(activePet),n=nameOf(activePet);
- page('Ready to play?',`<div class="center">${face(activePet)}<p>Class code</p><div class="code">${code}</div><h2>P${grade(meta.level)} · ${topicName(meta.level,meta.topic)}</h2>
- <p>${n} · Goal ${aims[activePet]}/5 · ${local?'Nearby':'Walk closer to begin'}</p></div>
- ${local?btn('Start match','start'+code):btn('Walk to '+n,'classWalk')}
- <div class="split">${control('Change pet','classPets')+control('Different code','join')}</div>`)
-}
 function playing(){return match&&!match.finished}
-function beginRound(code=''){
+function beginRound(){
  if(!pals[activePet])return journal();
- if(!near(activePet))return code?lobby(code,activePet):findPet(activePet);
- if(code){
-  let x=parseCode(code);if(!x)return;M.level=x.level;M.topic=x.topic
- }
+ if(!near(activePet))return findPet(activePet);
  if(M.topic===null)return chooseLevel(activePet);
- if(!code)M.solo={level:M.level,topic:M.topic};
+ M.solo={level:M.level,topic:M.topic};
  chooseFor=activePet;
- let seed=code?Number(code)*31271:Math.floor(Math.random()*4294967296);
- match={id:activePet,code,qs:Maths.roundOf(M.level,M.topic,seed),at:0,answers:[],streak:0,high:0,points:0,correct:0,hint:false,finished:false};
+ const seed=Math.floor(Math.random()*4294967296);
+ match={id:activePet,qs:Maths.roundOf(M.level,M.topic,seed),at:0,answers:[],streak:0,high:0,points:0,correct:0,hint:false,finished:false};
  leaving=false;save();updateHUD();sound([392,523,659]);question()
 }
 const formatMath=s=>String(s).replace(/(\d+|\?)\/(\d+)/g,'<span class="fraction"><span>$1</span><span>$2</span></span>');
@@ -190,7 +159,7 @@ function question(){
  let dots=Array.from({length:5},(_,i)=>`<i class="${i===r.at&&!has?'now':r.answers[i]?.ok?'yes':r.answers[i]?'no':''}">${r.answers[i]?.ok?'★':r.answers[i]?'×':i+1}</i>`).join('');
  page(nameOf(r.id)+'’s challenge',`<div class="roundhead">${face(r.id)}<div><div class="dots">${dots}</div><small>${r.correct} right · need ${aim} · ${r.streak} in a row</small></div><div class="pts">${r.points}<small>points</small></div></div>
  <div class="quizcard">
- <div class="question-top"><small>${r.code?'Class match':'Solo play'} · P${grade(M.level)} · ${q.label}</small>
+ <div class="question-top"><small>Solo play · P${grade(M.level)} · ${q.label}</small>
  ${has?'':`<button type="button" id="hintToggle" data-a="hint" aria-controls="petHint" aria-expanded="${r.hint}" aria-keyshortcuts="H">${ico('sun')}<span id="hintLabel">${r.hint?'Hide hint':'Hint'}</span></button>`}</div>
  <div class="question ${q.prompt.length>28?'story':''}">${formatMath(q.prompt)}</div>${q.art}
  ${has?'':`<div id="petHint" role="status" ${r.hint?'':'hidden'}><strong>${nameOf(r.id)}’s hint</strong><p>${q.hint}</p></div>`}
@@ -223,13 +192,6 @@ function nextQuestion(){
  if(match.at===4){finish();return}
  match.at++;match.draft='';match.hint=false;question()
 }
-function scoreTable(r){
- let data={};try{data=JSON.parse(localStorage.getItem('dew.codes.v1'))||{}}catch{}
- let board=data[r.code]||{};board[slot]=max(board[slot]||0,r.points);
- data[r.code]=board;
- try{localStorage.setItem('dew.codes.v1',JSON.stringify(data))}catch{}
- return '<details open><summary>On this device · '+r.code+'</summary>'+Object.entries(board).sort((a,b)=>b[1]-a[1]).map(([i,v])=>'<div class="scoreline">'+profiles[i]+'<b>'+v+' pts</b></div>').join('')+'</details>'
-}
 function finish(){
  const r=match;
  if(r.finished||r.answers.length!==5)return;
@@ -247,13 +209,10 @@ function finish(){
  let s=M.stats[key]??={level:M.level,topic:M.topic,top:0,hits:0,tries:0};
  const before=balance();S.wallet.points+=r.points;r.coins=balance()-before;
  M.xp+=r.points;M.rounds++;M.best=max(M.best,r.high);s.hits+=r.correct;s.tries+=5;s.top=max(s.top,r.correct);
- if(r.code)r.table=scoreTable(r);
- else{
-   const improved=s.soloBest!=null&&r.points>s.soloBest;
-   s.soloBest=max(s.soloBest||0,r.points);
-   s.soloRounds=(s.soloRounds||0)+1;
-   r.table='<div class="solo-best">'+badge((improved?'New solo best! ':'Solo best · ')+s.soloBest+' / 70 pts','mint')+'</div>'
- }
+ const improved=s.soloBest!=null&&r.points>s.soloBest;
+ s.soloBest=max(s.soloBest||0,r.points);
+ s.soloRounds=(s.soloRounds||0)+1;
+ r.table='<div class="solo-best">'+badge((improved?'New solo best! ':'Solo best · ')+s.soloBest+' / 70 pts','mint')+'</div>'
  r.caught=caught;r.win=win;
  save();updateHUD();sound(win?[392,523,659,784,1047]:[392,494,523],.12);results()
 }
@@ -270,9 +229,9 @@ function results(){
  <div class="payout"><span>+${r.coins} ${r.coins===1?'coin':'coins'} · ${balance()} saved</span>${done(r.id)?control('Pet shop','care'+petKey(isle,r.id),'soft'):''}</div>
  ${r.table}
  ${r.correct<5?control('Review missed questions','review','secondary wide'):''}
- ${r.win?control('Choose next pet','journal',opened?'secondary wide':'cta'):btn(r.code?'Try a solo round':'Try a fresh round','battle')}
+ ${r.win?control('Choose next pet','journal',opened?'secondary wide':'cta'):btn('Try a fresh round','battle')}
  <div class="split">${control('Change topic','levels')+control('Back to island','close')}</div>
- ${r.win?control(r.code?'Play solo':'Play another round','battle','link wide'):''}`)
+ ${r.win?control('Play another round','battle','link wide'):''}`)
 }
 function review(){
  let r=match;
@@ -285,7 +244,6 @@ function confirmLeave(){
  page('Leave the trail?',`<p>This round is unfinished. Leave now and its points won’t count.</p>${btn('Keep playing','resume')+control('Leave round','exit','link wide')}`)
 }
 function questKey(e,k){
- if(e.target?.id==='code'&&k==='enter'){e.preventDefault();lobby(e.target.value.trim());return true}
  if(!playing()||leaving)return false;
  if(k==='escape'||k==='tab')return false;
  if(k==='h'&&!e.isComposing){e.preventDefault();if(!e.repeat)toggleHint();return true}
@@ -304,21 +262,14 @@ function afterSoloChoice(){
 function questAction(a){
  if(shopAction(a))return true;
  if(encounterAction(a))return true;
- if(a==='classWalk'){walkTo(activePet,classTicket);return true}
- if(a==='chooseHost'||a==='classPets'){
-  page('Choose a pet','<p>Pick a partner for your class match.</p><div class="pets">'+pals.map(m=>petTile(m.id,a==='chooseHost'?'hostpet':'opponent')).join('')+'</div>');
-  return true
- }
  if(a==='continueSolo'&&M.solo){
    M.level=M.solo.level;M.topic=M.solo.topic;save();updateHUD();afterSoloChoice();return true
  }
- if(a==='host'){chooseLevel(chooseFor,true);return true}
- if(a==='levels'){chooseLevel(chooseFor,false);return true}
- if(a==='relevel'){chooseLevel(chooseFor,hosting,directBattle);return true}
+ if(a==='levels'){chooseLevel(chooseFor);return true}
+ if(a==='relevel'){chooseLevel(chooseFor,directBattle);return true}
  if(a.startsWith('level')){chooseTopic(+a.slice(5));return true}
  if(a.startsWith('topic')){M.topic=+a.slice(5);M.level=draft;save();updateHUD();
-   if(hosting){hosting=false;activePet=chooseFor;lobby(codeFor())}
-   else afterSoloChoice();
+   afterSoloChoice();
    return true}
  if(a==='stats'){scores();return true}
  if(a==='profiles'){profilePage();return true}
@@ -328,10 +279,6 @@ function questAction(a){
    return true
  }
  if(a==='battle'){beginRound();return true}
- if(a==='join'){chooseFor=activePet;classPage();return true}
- if(a==='create'){lobby(codeFor());return true}
- if(a==='enter'){lobby($('#code').value.trim());return true}
- if(a.startsWith('start')){beginRound(a.slice(5));return true}
  if(a==='hint'){toggleHint();return true}
  if(a==='slash'||a==='space'){addSymbol(a==='slash'?'/':' ');return true}
  if(a==='next'){nextQuestion();return true}
@@ -341,5 +288,4 @@ function questAction(a){
  if(a==='resume'){leaving=false;question();return true}
  return false
 }
-$('#match').onclick=()=>{activePet=residents()[0]?.id??(S.tracked>=0?S.tracked:0);chooseFor=activePet;classPage()};
 size();mark();goal();paint();requestAnimationFrame(frame);

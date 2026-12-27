@@ -56,7 +56,7 @@ function travel(i){
  hero=S.hero=local.hero;objects=S.objects=local.objects;
  S.homes=local.homes||{};S.progress=local.progress;S.follow=local.follow;
  M.pets=local.pets||Array(6).fill(false);M.crowns=local.crowns||Array(6).fill(false);
- pals=placeResidents();S.tracked=-1;activePet=-1;chooseFor=-1;classTicket='';match=null;leaving=false;
+ pals=placeResidents();S.tracked=-1;activePet=-1;chooseFor=-1;match=null;leaving=false;
  stop();resetPad();fx=[];mouse=null;selected=0;build=null;mark();
  landscape();updateHUD();closePanel();render();sound([392,523,659,784],.11);
  say('Welcome to '+islands[i].title+'!',2300)
@@ -124,13 +124,13 @@ function petPath(pet){
  }
  return []
 }
-function walkTo(id,code=''){
+function walkTo(id){
  if(!pals[id]||playing())return;
- if(near(id))return code?lobby(code,id):palDialog(id);
+ if(near(id))return palDialog(id);
  closePanel();stop();S.tracked=id;selected=0;build=null;mark();
  let m=pals[id];m.goal=null;m.wait=2;
  route=petPath(m);
- if(route.length)pending={pet:id,code};
+ if(route.length)pending={pet:id};
  else say('The path is blocked. Try walking closer.');
  updatePrompt(true)
 }
@@ -192,10 +192,10 @@ function medalSummary(){
  <div class="stampRow" aria-label="${card.stamps.length} of 6 stamps">${pals.map(m=>'<span class="'+(card.stamps.includes(m.id)?'stamped':'')+'">'+face(m.id)+'</span>').join('')}</div>
  ${badge(card.stamps.length+' / 6 stamps')+badge(card.won+' medals','mint')}</div>`
 }
-function petTile(id,mode='pal'){
+function petTile(id){
  let m=pals[id],text=near(id)?'Nearby':bearing(m);
  const medal=M.crowns[id]?'<span class="crown" aria-label="Perfect round">♛</span>':'';
- return control(medal+face(id)+nameOf(id)+'<small>'+text+'</small><small>'+(allCount()===30?(medalCard().stamps.includes(id)?'★ Stamped':'Win a stamp'):done(id)?(S.follow===id?'Following':'Collected'):'Goal '+aims[id]+'/5')+'</small>',mode+id,'pet '+(done(id)?'got':''))
+ return control(medal+face(id)+nameOf(id)+'<small>'+text+'</small><small>'+(allCount()===30?(medalCard().stamps.includes(id)?'★ Stamped':'Win a stamp'):done(id)?(S.follow===id?'Following':'Collected'):'Goal '+aims[id]+'/5')+'</small>','pal'+id,'pet '+(done(id)?'got':''))
 }
 function atlas(){
  page('Island map',`<div class="subhead">${badge(allCount()+' / 30 pets','mint')}${badge(crownCount()+' / 30 crowns')}</div>
@@ -228,7 +228,7 @@ function findPet(id){
 function encounterAction(a){
  if(a==='map'){atlas();return true}
  if(a==='nearby'){nearbyMenu();return true}
- const command=/^(sail|seek|pin|challenge|hostpet|opponent)([0-5])$/.exec(a);
+ const command=/^(sail|seek|pin|challenge)([0-5])$/.exec(a);
  if(!command)return false;
  const id=+command[2];
  switch(command[1]){
@@ -238,10 +238,8 @@ function encounterAction(a){
   case 'challenge':
    if(!near(id)){findPet(id);break}
    activePet=chooseFor=id;
-   if(M.topic===null)chooseLevel(id,false,true);else beginRound();
+   if(M.topic===null)chooseLevel(id,true);else beginRound();
    break;
-  case 'hostpet':activePet=chooseFor=id;classPage();break;
-  case 'opponent':lobby(classTicket,id);break
  }
  return true
 }

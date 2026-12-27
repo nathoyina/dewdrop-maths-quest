@@ -116,9 +116,6 @@ details{margin-top:15px;padding:10px 0;border-top:2px dashed #cfa979}
 summary{cursor:pointer;line-height:1.5}
 details p{margin-top:8px}
 label{display:block;margin:17px 0 8px}
-#code,.code{display:block;padding:10px 4px;border:2px solid #976537;color:#345556;text-align:center;font:28px/1.25 Sprig;letter-spacing:5px;user-select:text;width:100%;border-radius:10px;background:#fffdf3}
-.code{margin:10px 0}
-#warn{color:#a03824}
 .roundhead{justify-content:space-between;text-align:center;margin-bottom:12px}
 .roundhead .portrait{width:70px;margin:0;animation:bob 2.2s ease-in-out infinite}
 .dots{display:flex;gap:6px;justify-content:center}
@@ -191,10 +188,7 @@ label{display:block;margin:17px 0 8px}
 .pet{position:relative}
 .crown,.prize{color:#ffbf21;text-shadow:1px 1px #8b5128,-1px -1px #8b5128,1px -1px #8b5128,-1px 1px #8b5128;font:700 29px/1 system-ui}
 .crown{position:absolute;top:1px;right:7px;transform:rotate(13deg)}
-#match{padding:4px 14px 7px 7px;gap:6px;font-size:clamp(16px,1.38vw,21px)}
-#match canvas{width:28px}
-@media(max-width:680px),(max-height:500px){#match{font-size:14px;padding:3px 8px 5px 4px}#match canvas{width:21px}}
-@media(max-height:500px){#match{display:flex}#info{gap:7px}}
+@media(max-height:500px){#info{gap:7px}}
 @media(max-width:360px){.roundhead .portrait{width:38px}.dots i{width:22px;line-height:24px}.level{flex-direction:column;text-align:center}.level b{font-size:16px}}
 @media(max-width:420px){.roundhead small{font-size:12px;max-width:170px}.level span{min-width:0}.level small{font-size:12px}.quest .hello p{font-size:15px}#goal{max-width:48vw}}
 
@@ -340,8 +334,7 @@ label{display:block;margin:17px 0 8px}
 #goal small,.studyButton small{margin-top:3px;font:700 15px/1.2 system-ui;color:#70341b}
 .studyButton{width:100%;margin:10px 0 18px;box-shadow:inset 0 3px #fff7ae,inset 0 -4px #e6882f,0 3px #60322e}
 #goal:active{transform:translateY(3px)}
-.battleLinks,.payout{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
-.battleLinks .link{font-size:14px;min-height:40px}
+.payout{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
 .quest button[data-a^="challenge"]{font:850 22px system-ui;min-height:58px}
 #talk{min-height:48px}
 #putAway{max-width:40vw;gap:4px;padding:6px 10px 8px;font:700 14px system-ui}

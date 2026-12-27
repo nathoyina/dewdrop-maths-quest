@@ -257,7 +257,6 @@ function help(){
  <p><b>Rewards</b> · Each correct answer earns 10 points plus 2 for each previous answer in a streak. A perfect round earns a crown. Every 10 maths points give you 1 coin when you finish a round. Extra points carry over. Spend coins in the pet shop without losing XP.</p>
  <p><b>Pet shop</b> · Choose a collected pet. Preview outfits before buying, or buy food to feed it. At 5 hearts your pet gets a free heart crown. To move a pet’s home or take it for a walk, open its shop page while you’re nearby.</p>
  <p><b>Travel</b> · Find all six pets on each island to open the next one. Tap Map to sail. After collecting all 30, win against each pet on an island again for a medal.</p>
- <p><b>Class match</b> · Use the same code on all devices. Compare points after the round. The scoreboard shows this device only.</p>
  <p><b>Move</b> · Use the direction pad, tap the ground, or use WASD or the arrow keys. E shows nearby pets, I opens the map, M opens solo play and J opens the journal.</p>
  <details><summary>Optional activities</summary><p>Open the backpack or press B for tools. Plant seeds on open ground and water the sprouts. Gather wood and stone to build decorations. Tap Put away to finish. Keyboard players can select tools with 1–7 and use Space.</p></details>
  ${btn('Back to island','close')}`)
@@ -296,7 +295,6 @@ $('#content').onclick=e=>{
  }
  if(a==='reset')dialog('Start over?','<p>This clears all five of the current player’s islands, maths scores and pets in this browser.</p>'+btn('Keep my island','close')+btn('Erase and restart','erase',true));
  if(a==='erase'){
-  try{let data=JSON.parse(localStorage.getItem('dew.codes.v1'))||{};for(let key in data)delete data[key][slot];localStorage.setItem('dew.codes.v1',JSON.stringify(data))}catch{}
   isle=0;S=fresh();save();location.reload()
  }
 };
@@ -395,7 +393,7 @@ function fitKeyboard(){
  $('#shade').style.setProperty('--screen-height',vv.height+'px');
  $('#shade').style.setProperty('--screen-top',vv.offsetTop+'px');
  const input=document.activeElement;
- if(input?.id==='entry'||input?.id==='code')input.scrollIntoView({block:'nearest'})
+ if(input?.id==='entry')input.scrollIntoView({block:'nearest'})
 }
 window.visualViewport?.addEventListener('resize',fitKeyboard);
 window.visualViewport?.addEventListener('scroll',fitKeyboard);fitKeyboard();
@@ -414,8 +412,8 @@ function update(dt){
   let p=route[0],a=p.x-hero.x,b=p.y-hero.y,d=hypot(a,b);turn(a,b);walking=true;
   if(d<=speed){hero.x=p.x;hero.y=p.y;route.shift()}else{hero.x+=speed*a/d;hero.y+=speed*b/d}
  }else if(pending?.pet!=null){
-  const {pet,code}=pending;pending=null;turn(pals[pet].x-hero.x,pals[pet].y-hero.y);
-  if(code)lobby(code,pet);else palDialog(pet);
+  const {pet}=pending;pending=null;turn(pals[pet].x-hero.x,pals[pet].y-hero.y);
+  palDialog(pet);
   return
  }else if(pending){let {target,o}=pending;pending=null;act(target,o)}
  for(let o of objects)if(o.regrow&&o.regrow<=S.time&&dist(hero,o)>10){change(o,o.was);delete o.regrow;delete o.was}
