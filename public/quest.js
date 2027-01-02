@@ -111,14 +111,47 @@ function readNumber(value){
  const [whole,part='']=str.split('.');
  return {n:BigInt(whole+part),d:10n**BigInt(part.length),mixed:false,fraction:false}
 }
+function readAlgebra(value,letter){
+ let str=value.trim().toLowerCase().replace(/[−–—]/g,'-').replace(/[×·*]/g,'').replace(/\s+/g,'');
+ if(!str||str.length>32||!letter)return null;
+ const L=letter.toLowerCase();
+ if(!new RegExp('^[0-9'+L+'+\\-]+$').test(str))return null;
+ let i=0,coeff=0,constant=0,letterTerms=0,constTerms=0,sign=1;
+ if(str[0]==='+'||str[0]==='-'){sign=str[0]==='-'?-1:1;i++}
+ const readTerm=()=>{
+  const start=i;
+  while(i<str.length&&str[i]>='0'&&str[i]<='9')i++;
+  const digits=str.slice(start,i),hasNum=digits.length>0,n=hasNum?Number(digits):null;
+  if(hasNum&&digits.length>1&&digits[0]==='0')return false;
+  let hasLetter=false;
+  if(str[i]===L){hasLetter=true;i++}
+  if(!hasNum&&!hasLetter)return false;
+  if(hasLetter){letterTerms++;coeff+=sign*(hasNum?n:1)}
+  else{constTerms++;constant+=sign*n}
+  return true
+ };
+ if(!readTerm())return null;
+ while(i<str.length){
+  if(str[i]!=='+'&&str[i]!=='-')return null;
+  sign=str[i]==='-'?-1:1;i++;
+  if(i>=str.length||!readTerm())return null
+ }
+ const simplified=letterTerms<=1&&constTerms<=1&&!(letterTerms&&coeff===0)&&!(constTerms&&constant===0);
+ return {coeff,constant,simplified}
+}
 function checkResponse(q,entry){
  const expected=q.answer;
  let pick=entry.trim();
  if(!pick)return {error:'Type your answer first.'};
+ if(q.letter){
+  const typed=readAlgebra(pick,q.letter),right=readAlgebra(expected,q.letter);
+  if(!typed)return {error:'Type a simplified expression such as 5'+q.letter+' + 2. Leave out words.'};
+  if(!typed.simplified)return {error:'Write the expression in its simplest form.'};
+  return {ok:typed.coeff===right.coeff&&typed.constant===right.constant,pick:pick.replace(/\s+/g,' ')}
+ }
  if(expected.startsWith('$'))pick=pick.replace(/^\$\s*/,'');
  if(expected.endsWith('%'))pick=pick.replace(/\s*%$/,'');
  if(expected.endsWith('°'))pick=pick.replace(/\s*°$/,'');
- if(q.label==='Algebra · solve for x')pick=pick.replace(/^x\s*=\s*/i,'');
  const typed=readNumber(pick),right=readNumber(expected.replace(/^\$|[%°]$/g,''));
  if(!typed)return {error:/\/\s*0+$/.test(pick)?'The bottom number cannot be zero.':'Type a number, a decimal or a fraction. Leave out words and units.'};
  if(q.label==='Mixed numbers'&&!typed.mixed)return {error:'Write a mixed number with a space between the whole number and the fraction.'};
@@ -128,11 +161,12 @@ function checkResponse(q,entry){
 function responseField(q){
  const parts=/fractions|mixed numbers/i.test(q.label)&&!['Equivalent fractions','Fractions to decimals'].includes(q.label);
  const unit=q.answer.startsWith('$')?'$':q.answer.endsWith('%')?'%':q.answer.endsWith('°')?'°':'';
+ const algebra=!!q.letter;
  return `<form id="response" autocomplete="off">
  <label for="entry">Your answer${unit?' ('+unit+')':''}</label>
- <div class="entryline"><input id="entry" name="response" type="text" maxlength="32" inputmode="decimal" enterkeyhint="done" spellcheck="false" autocapitalize="off" placeholder="Type here" aria-describedby="entryHelp entryError">
+ <div class="entryline"><input id="entry" name="response" type="text" maxlength="32" inputmode="${algebra?'text':'decimal'}" enterkeyhint="done" spellcheck="false" autocapitalize="off" placeholder="${algebra?'e.g. 5'+q.letter+' + 2':'Type here'}" aria-describedby="entryHelp entryError">
  <button class="cta" type="submit">Check</button></div>
- <div id="entryHelp">${parts?`<div class="fraction-tools"><button type="button" class="soft" data-a="slash" aria-label="Insert fraction slash">/</button><button type="button" class="soft" data-a="space">Space</button><small>Use 1/2 or 1 1/2</small></div>`:''}</div>
+ <div id="entryHelp">${parts?`<div class="fraction-tools"><button type="button" class="soft" data-a="slash" aria-label="Insert fraction slash">/</button><button type="button" class="soft" data-a="space">Space</button><small>Use 1/2 or 1 1/2</small></div>`:algebra?`<div class="fraction-tools"><button type="button" class="soft" data-a="letter" aria-label="Insert ${q.letter}">${q.letter}</button><button type="button" class="soft" data-a="plus" aria-label="Insert plus">+</button><button type="button" class="soft" data-a="minus" aria-label="Insert minus">−</button><small>Use ${q.letter} for the letter</small></div>`:''}</div>
  <p id="entryError" role="alert"></p></form>`
 }
 function addSymbol(symbol){
@@ -280,7 +314,11 @@ function questAction(a){
  }
  if(a==='battle'){beginRound();return true}
  if(a==='hint'){toggleHint();return true}
- if(a==='slash'||a==='space'){addSymbol(a==='slash'?'/':' ');return true}
+ if(a==='slash'||a==='space'||a==='plus'||a==='minus'||a==='letter'){
+  const q=match?.qs[match.at];
+  addSymbol(a==='slash'?'/':a==='space'?' ':a==='plus'?' + ':a==='minus'?' − ':q?.letter||'');
+  return true
+ }
  if(a==='next'){nextQuestion();return true}
  if(a==='review'){review();return true}
  if(a==='results'){results();return true}
