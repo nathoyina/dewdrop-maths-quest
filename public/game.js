@@ -253,7 +253,7 @@ function craft(){
 }
 function help(){
  page('How to play',`<p><b>Solo maths</b> · Tap Choose level and topic. Choose a pet in the journal and walk close to it. Tap Battle to play five questions. Reach the target score to collect your pet.</p>
- <p><b>Answers</b> · Type your answer and press Enter or Check. Use / for fractions and a space for a mixed number. Hint gives you a clue at no cost.</p>
+ <p><b>Answers</b> · Type your answer and press Enter or Check. Use / for fractions and a space for a mixed number. For algebra, type a simplified expression such as 5a + 2. Hint gives you a clue at no cost.</p>
  <p><b>Rewards</b> · Each correct answer earns 10 points plus 2 for each previous answer in a streak. A perfect round earns a crown. Every 10 maths points give you 1 coin when you finish a round. Extra points carry over. Spend coins in the pet shop without losing XP.</p>
  <p><b>Pet shop</b> · Choose a collected pet. Preview outfits before buying, or buy food to feed it. At 5 hearts your pet gets a free heart crown. To move a pet’s home or take it for a walk, open its shop page while you’re nearby.</p>
  <p><b>Travel</b> · Find all six pets on each island to open the next one. Tap Map to sail. After collecting all 30, win against each pet on an island again for a medal.</p>

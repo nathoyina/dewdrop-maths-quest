@@ -218,9 +218,48 @@ add(6,'Find the whole',()=>{
  let a=int(2,19)*20,b=pick([5,10,20,25,30,40,50,60,75,80]);
  return num(`${b}% of the shells is ${a*b/100}. How many shells are there in total?`,a,'Find 1% first, then scale up to 100%.',`${a*b/100} ÷ ${b} × 100 = ${a} shells.`,{step:10})
 });
-add(6,'Algebra · solve for x',()=>{
- let a=int(2,10),x=int(2,22),b=int(1,19);
- return num(`${a}x + ${b} = ${a*x+b}. Find x.`,x,`Take ${b} away from both sides. Then divide both sides by ${a} to find x.`,`${a}x = ${a*x+b} − ${b} = ${a*x}. So x = ${a*x} ÷ ${a} = ${x}.`)
+function algebraTerm(coeff,letter){return coeff===1?letter:coeff+letter}
+function algebraExpr(coeff,constant,letter){
+ let s=algebraTerm(coeff,letter);
+ if(constant>0)s+=' + '+constant;
+ else if(constant<0)s+=' − '+(-constant);
+ return s
+}
+add(6,'Algebra · simplify',()=>{
+ const letter=pick(['a','n','p','k','y']),kind=int(0,4);
+ let prompt,coeff,constant,hint,work;
+ if(kind===0){
+  const a=int(2,9),b=int(1,9),second=algebraTerm(b,letter);
+  coeff=a+b;constant=0;
+  prompt=`Simplify ${a}${letter} + ${second}`;
+  hint=`${a}${letter} and ${second} are like terms. Add ${a} and ${b}.`;
+  work=`${a} + ${b} = ${coeff}, so ${a}${letter} + ${second} = ${algebraTerm(coeff,letter)}.`
+ }else if(kind===1){
+  const b=int(1,8),a=int(b+1,9),second=algebraTerm(b,letter);
+  coeff=a-b;constant=0;
+  prompt=`Simplify ${a}${letter} − ${second}`;
+  hint=`${a}${letter} and ${second} are like terms. Take ${b} away from ${a}.`;
+  work=`${a} − ${b} = ${coeff}, so ${a}${letter} − ${second} = ${algebraTerm(coeff,letter)}.`
+ }else if(kind===2){
+  const a=int(2,8),b=int(1,8),c=int(1,12),second=algebraTerm(b,letter);
+  coeff=a+b;constant=c;
+  prompt=`Simplify ${a}${letter} + ${c} + ${second}`;
+  hint=`Add the like terms first. The number with no letter stays as it is.`;
+  work=`${a}${letter} + ${second} = ${algebraTerm(coeff,letter)}. The simplified expression is ${algebraExpr(coeff,constant,letter)}.`
+ }else if(kind===3){
+  const b=int(1,7),a=int(b+1,9),c=int(2,12),d=int(1,c),second=algebraTerm(b,letter);
+  coeff=a-b;constant=c-d;
+  prompt=`Simplify ${a}${letter} + ${c} − ${second} − ${d}`;
+  hint=`Collect the like terms. Keep each minus sign with the term that follows it.`;
+  work=`${a}${letter} − ${second} = ${algebraTerm(coeff,letter)} and ${c} − ${d} = ${constant<0?'−'+(-constant):constant}. The simplified expression is ${algebraExpr(coeff,constant,letter)}.`
+ }else{
+  const a=int(2,8),b=int(1,8),c=int(1,9),d=int(c+1,14),second=algebraTerm(b,letter);
+  coeff=a+b;constant=c-d;
+  prompt=`Simplify ${a}${letter} + ${c} + ${second} − ${d}`;
+  hint=`Add the like terms, then work out the numbers with no letter.`;
+  work=`${a}${letter} + ${second} = ${algebraTerm(coeff,letter)} and ${c} − ${d} = ${constant<0?'−'+(-constant):constant}. The simplified expression is ${algebraExpr(coeff,constant,letter)}.`
+ }
+ return {prompt,answer:algebraExpr(coeff,constant,letter),hint,work,art:'',letter}
 });
 add(6,'Average',()=>{
  let a=int(5,24),b=int(1,4),c=int(1,5);
